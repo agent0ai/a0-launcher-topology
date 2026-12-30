@@ -1,0 +1,7 @@
+{
+  "title": "Topology",
+  "description": "Draw arrows between your Instances and let one Agent Zero delegate work to another.",
+  "version": "1.0",
+  "icon": "hub",
+  "categories": ["multi-agent", "instances"]
+}

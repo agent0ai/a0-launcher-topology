@@ -1,0 +1,521 @@
+
+.topology {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topology-status {
+  min-height: 1.2rem;
+  color: var(--color-text-muted);
+  font-size: var(--dm-text-base);
+}
+
+.topology-actions,
+.topology-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.topology-body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+  gap: 1.5rem;
+  min-height: 0;
+}
+
+.topology-graph-shell {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--dm-radius-card);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.topology-graph,
+.topology-bubbles {
+  position: absolute;
+  inset: 0;
+}
+
+/* The cards move with the map underneath, which keeps handling clicks and drags. */
+.topology-cards {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.topology-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  padding: 0 0.875rem;
+  border: 1px solid var(--dm-border-hover);
+  border-radius: var(--dm-radius-card);
+  background: var(--dm-card-bg);
+  color: var(--color-text);
+  transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.topology-card .dm-rail-icon {
+  color: var(--card-color);
+}
+
+.topology-card.is-hover {
+  background: #1f1f1f;
+}
+
+.topology-card.is-selected,
+.topology-card:focus-visible {
+  border-color: var(--card-color);
+  outline: 1px solid var(--card-color);
+}
+
+.topology-card.is-asleep {
+  color: var(--color-text-muted);
+}
+
+.topology-card.is-asleep .dm-rail-icon {
+  color: var(--dm-brand-grey);
+}
+
+.topology-card-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+/* Long names often differ only at the end, so they get a second line. */
+.topology-card-text strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--dm-text-base);
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.topology-card-text span {
+  color: var(--dm-text-quiet);
+  font-size: var(--dm-text-xs);
+}
+
+/* A quiet dot that grows when its card is pointed at; the pointer area is larger. */
+.topology-handle {
+  position: absolute;
+  top: 50%;
+  right: -0.875rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+  transform: translateY(-50%);
+}
+
+.topology-handle::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid var(--dm-card-bg);
+  border-radius: 50%;
+  background: var(--dm-brand-grey);
+  transition: background 0.15s ease, scale 0.15s ease;
+}
+
+.topology-card:is(.is-hover, .is-selected) .topology-handle::before,
+.topology-handle:hover::before {
+  background: var(--dm-icon-blue);
+  scale: 1.5;
+}
+
+.topology-cards.is-linking .topology-card:not(.can-receive) {
+  opacity: 0.45;
+}
+
+.topology-cards.is-linking .topology-card.is-target {
+  border-color: var(--dm-icon-blue);
+  background: color-mix(in srgb, var(--dm-icon-blue) 16%, var(--dm-card-bg));
+}
+
+.topology-draft {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  visibility: hidden;
+}
+
+.topology-draft.is-visible {
+  visibility: visible;
+}
+
+.topology-draft path {
+  fill: none;
+  stroke: var(--dm-icon-blue);
+  stroke-dasharray: 7 6;
+  stroke-width: 2;
+}
+
+.topology-bubbles {
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.topology-bubble {
+  position: absolute;
+  max-width: 15rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--dm-radius-card);
+  background: #2a2a2a;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.4);
+  color: var(--color-text);
+  font-size: var(--dm-text-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  transform: translate(-50%, -100%);
+  animation: topology-bubble-in 0.18s ease-out;
+}
+
+.topology-bubble.is-sent {
+  background: var(--color-highlight);
+  color: #fff;
+}
+
+@keyframes topology-bubble-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -88%);
+  }
+}
+
+.topology-spin {
+  animation: topology-spin 0.9s linear infinite;
+}
+
+@keyframes topology-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.topology-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: var(--dm-text-base);
+  text-align: center;
+}
+
+.topology-empty strong {
+  color: var(--color-text);
+  font-size: var(--dm-text-md);
+  font-weight: 500;
+}
+
+.topology-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.125rem 0.5rem 1rem 0.125rem;
+  color: var(--color-text);
+}
+
+.topology-inspector-header h2 {
+  margin: 0;
+  color: var(--card-color, var(--color-text));
+  font-size: var(--dm-text-md);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.topology-inspector-header p,
+.topology-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--dm-text-base);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.topology-inspector > .button,
+.topology-buttons .button {
+  max-width: 100%;
+}
+
+.topology-inspector .button > span:last-child:not(.material-symbols-outlined) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topology-section {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.topology-section h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--dm-text-base);
+  font-weight: 500;
+}
+
+.topology-steps {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.topology-steps li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.125rem 0.75rem;
+  color: var(--color-text-muted);
+  counter-increment: step;
+  font-size: var(--dm-text-base);
+  line-height: 1.45;
+}
+
+.topology-steps li::before {
+  content: counter(step);
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--dm-fill-active);
+  color: var(--color-text);
+  font-size: var(--dm-text-xs);
+}
+
+.topology-steps strong {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.topology-rows {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0 -0.5rem;
+}
+
+.topology-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: var(--dm-control-h-sm);
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--dm-radius-max);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font: 400 var(--dm-text-base) "Rubik", Arial, Helvetica, sans-serif;
+  text-align: left;
+}
+
+.topology-row:hover,
+.topology-row:focus-visible {
+  background: var(--dm-fill-active);
+}
+
+.topology-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topology-row-word {
+  flex: 0 1 auto;
+  max-width: 50%;
+  overflow: hidden;
+  color: var(--dm-text-quiet);
+  font-size: var(--dm-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topology-dot {
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--dm-brand-grey);
+}
+
+.topology-dot.is-on {
+  background: #34d399;
+}
+
+.topology-dot.is-problem {
+  background: #f59e0b;
+}
+
+.topology-inspector textarea {
+  min-height: 3.75rem;
+  padding-block: 0.5rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.topology-composer {
+  position: relative;
+}
+
+.topology-composer textarea {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+.topology-composer .button {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.625rem;
+  min-width: var(--dm-control-h-sm);
+  width: var(--dm-control-h-sm);
+  min-height: var(--dm-control-h-sm);
+  height: var(--dm-control-h-sm);
+}
+
+.topology-notice {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--dm-text-base);
+  line-height: 1.45;
+}
+
+.topology-notice > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.topology-notice .material-symbols-outlined {
+  flex: 0 0 auto;
+  height: 1em;
+  font-size: var(--dm-icon-md);
+}
+
+.topology-notice.is-ok .material-symbols-outlined {
+  color: #34d399;
+}
+
+.topology-notice.is-error {
+  color: #fda4af;
+}
+
+.topology-reply {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border-radius: var(--dm-radius-card);
+  background: var(--dm-fill-hover);
+  font-size: var(--dm-text-base);
+  line-height: 1.5;
+}
+
+.topology-reply > :is(p, pre) {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.topology-reply strong {
+  font-weight: 500;
+}
+
+.topology-reply :is(code, pre) {
+  color: var(--color-text-muted);
+  font-size: var(--dm-text-xs);
+}
+
+.topology-reply-from {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--dm-text-quiet);
+  font-size: var(--dm-text-xs);
+}
+
+.topology-choices {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.topology-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: var(--dm-radius-card);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font: 400 var(--dm-text-base) "Rubik", Arial, Helvetica, sans-serif;
+  text-align: left;
+}
+
+.topology-choice:hover,
+.topology-choice:focus-visible {
+  outline: none;
+  background: var(--dm-fill-active);
+}
+
+.topology-choice > span:last-child {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.topology-choice strong {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+@media (max-width: 980px) {
+  .topology-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(16rem, 1fr) minmax(12rem, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topology-bubble,
+  .topology-spin {
+    animation: none;
+  }
+}
